@@ -366,8 +366,7 @@ jobs:
 
       - name: Build
         env:
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/30.0.16248370"
 
