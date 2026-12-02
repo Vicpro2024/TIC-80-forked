@@ -345,11 +345,8 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-      export ANDROID_NDK="$ANDROID_HOME/ndk/30.0.16248370"
-          export RELEASE_STORE_PASSWORD="android"
-          export RELEASE_KEY_PASSWORD="android"
+          export ANDROID_NDK="$ANDROID_HOME/ndk/30.0.16248370"
           export UNSIGNED=1
-          
           if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.head.repo.fork }}" = "true" ]; then
               export UNSIGNED=1
               echo "fork pull request: no repository secrets, the APKs are unsigned"
