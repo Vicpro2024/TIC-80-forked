@@ -1,12 +1,8 @@
 name: Build
 
 on:
-  # main and pull requests, not every branch: pushing a branch and then opening
-  # a pull request for it built the same commit twice, and the two runs do not
-  # share a concurrency group (a push ref and a pull request ref are different),
-  # so neither cancelled the other — 18 checks on one commit, for nine jobs.
-  # A branch with no pull request yet still builds on demand, through the
-  # dispatch below, and the release path comes in through `workflow_call`.
+
+
   push:
     branches: [main]
   pull_request:
@@ -17,24 +13,17 @@ on:
         type: boolean
         default: false
   workflow_call:
-    # The android job signs the release APK with these. A reusable workflow
-    # receives no repository secrets unless its caller names them, so
-    # release.yml has to pass them — and `required` makes a caller that does
-    # not fail at the start of the run instead of inside the signing step.
-    # Before 15.09 the passwords lived in the tree and reached every flavor
-    # of this workflow alike; moving them into secrets cut the tag path off,
-    # because that path is the only one that goes through a call.
+ 
     secrets:
       RELEASE_STORE_PASSWORD:
         required: true
       RELEASE_KEY_PASSWORD:
         required: true
-      # The windows job signs a release exe with this; same rule as above.
+     
       SIGNPATH_API_TOKEN:
         required: true
 
-# A new push supersedes the previous run on the same ref: cancel it instead
-# of burning matrix runners on stale commits.
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -43,7 +32,7 @@ jobs:
   # === Windows ===
   windows:
     runs-on: windows-2022
-    # The SignPath action reads the uploaded artifact through the API.
+  
     permissions:
       actions: read
       contents: read
@@ -72,8 +61,7 @@ jobs:
           if not exist "%GITHUB_WORKSPACE%\stub" mkdir "%GITHUB_WORKSPACE%\stub"
           copy /Y bin\tic80.exe "%GITHUB_WORKSPACE%\stub\tic80.exe" || exit /b 1
 
-      # A release exe is signed through SignPath Foundation. The stub copied
-      # above stays unsigned; a main push or a pull request skips all three.
+    
       - name: Upload the unsigned exe for signing
         if: startsWith(github.ref, 'refs/tags/v')
         id: upload-unsigned
@@ -131,13 +119,7 @@ jobs:
           cmake -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=Release -DBUILD_PRO=On -DBUILD_WITH_ALL=ON ..
           cmake --build . --config Release --parallel
 
-      # The universal stub: every free export asks for /export/<ver>/<system>,
-      # with no language suffix. It keeps its editors, as it did in 1.1 — a
-      # free export hands out the player, and it is `alone` (the per-language
-      # stubs below) that strips the IDE.
-      # No build here: the universal stub is the binary the Build step kept
-      # aside — the same configuration, and building it again was a full engine
-      # build for a byte-identical result.
+   
       - name: Deploy Export Stub
         uses: actions/upload-artifact@v6
         with:
@@ -145,13 +127,7 @@ jobs:
           name: "tic80-windows-export"
           path: |
             stub/tic80.exe
-
-      # The per-language stubs a PRO alone export asks for
-      # (/export/<ver>/<system><lang>, console.c exportGame): one binary per
-      # language, each carrying only that runtime — about a third of the
-      # universal stub's size. This is a full engine build per language, so
-      # it runs on the release path only (a tag, or a manual dispatch with
-      # `stubs`) and never on a pull request.
+   
       - name: Build per-language export stubs
         if: startsWith(github.ref, 'refs/tags/') || inputs.stubs
         shell: bash
@@ -370,7 +346,7 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/30.0.16248370"
-
+          export UNSIGNED=1
           if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.head.repo.fork }}" = "true" ]; then
               export UNSIGNED=1
               echo "fork pull request: no repository secrets, the APKs are unsigned"
@@ -477,7 +453,3 @@ jobs:
           if-no-files-found: error
           name: "tic80-android-surf"
           path: build/android-sokol/tic80-surf.apk
-
-        
-  
-  
