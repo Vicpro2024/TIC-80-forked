@@ -256,6 +256,11 @@ jobs:
           cmake --build build-android-surf --parallel
           build/android-sokol/apk.sh build-android-surf/bin/libtic80.so build/android-sokol/tic80-surf.apk com.nesbox.tic.surf
 
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80.apk
+          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80-surf.apk
+
       - name: Check what each APK carries
         run: |
           TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
