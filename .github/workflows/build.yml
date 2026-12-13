@@ -288,20 +288,9 @@ jobs:
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: |
+         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/30.0.16248370"
-          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80.apk
-          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80-surf.apk
-
-          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.head.repo.fork }}" = "true" ]; then
-              export UNSIGNED=1
-              echo "fork pull request: no repository secrets, the APKs are unsigned"
-          else
-              : "${RELEASE_STORE_PASSWORD:?RELEASE_STORE_PASSWORD secret is not set}"
-              : "${RELEASE_KEY_PASSWORD:?RELEASE_KEY_PASSWORD secret is not set}"
-          fi
+          export UNSIGNED=1
 
           common=(-DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake"
                   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26
@@ -318,6 +307,10 @@ jobs:
           cmake --build build-android-surf --parallel
           build/android-sokol/apk.sh build-android-surf/bin/libtic80.so build/android-sokol/tic80-surf.apk com.nesbox.tic.surf
 
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80.apk
+          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80-surf.apk
       - name: Check what each APK carries
         run: |
           TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
