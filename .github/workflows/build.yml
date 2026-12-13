@@ -288,7 +288,7 @@ jobs:
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-         run: |
+        run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/30.0.16248370"
           export UNSIGNED=1
 
@@ -311,8 +311,6 @@ jobs:
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80.apk
           "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80-surf.apk
-      
-      
       
       - name: Check what each APK carries
         run: |
