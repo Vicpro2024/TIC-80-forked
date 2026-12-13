@@ -290,6 +290,10 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/30.0.16248370"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80.apk
+          "$TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android build/android-sokol/tic80-surf.apk
 
           if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.head.repo.fork }}" = "true" ]; then
               export UNSIGNED=1
@@ -397,4 +401,5 @@ jobs:
           if-no-files-found: error
           name: "tic80-android-surf"
           path: build/android-sokol/tic80-surf.apk
- 
+
+        
